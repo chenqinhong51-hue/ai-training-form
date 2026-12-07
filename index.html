@@ -540,18 +540,21 @@ setTimeout(function(){ success.scrollIntoView({ behavior: "smooth", block: "star
 
 var statusEl = document.getElementById("sendStatus");
 statusEl.textContent = "正在发送给老师…";
-fetch("https://formsubmit.co/ajax/chenqinhong51@gmail.com", {
+fetch("https://api.web3forms.com/submit", {
 method: "POST",
 headers: { "Content-Type": "application/json", "Accept": "application/json" },
 body: JSON.stringify({
-_subject: "AI线下培训报名：" + name + "（" + selected + "）",
-_course: "AI 线下培训系统课",
-_time: selected,
-_name: name,
-_template: "table"
+access_key: "1c30629d-7534-44dc-8452-877a471dd45e",
+subject: "AI线下培训报名：" + name + "（" + selected + "）",
+from_name: "AI线下培训报名表",
+"课程": "AI 线下培训系统课",
+"选择时间": selected,
+"姓名": name
 })
 }).then(function(r){
-if(!r.ok) throw new Error("send failed");
+return r.json();
+}).then(function(data){
+if(!data || !data.success) throw new Error("send failed");
 statusEl.textContent = "已发送给老师，报名成功。请自带电脑来实操。";
 }).catch(function(){
 statusEl.textContent = "自动发送没成功，请点下面的「复制报名信息」，粘贴到微信发给老师确认。";

@@ -366,7 +366,7 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <!-- Step 2 -->
 <section class="card">
 <h2><span class="n">2</span> 留下你的信息</h2>
-<p class="hint">用来统计人数、确认名额和通知最终开课日期，请填能联系到你的手机号。</p>
+<p class="hint">用来统计人数、确认名额，请填你的姓名。</p>
 
 <div class="field">
 <label class="lab" for="name">姓名 <span>*</span></label>
@@ -374,16 +374,10 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <p class="err" id="err-name">请填写姓名</p>
 </div>
 
-<div class="field">
-<label class="lab" for="phone">手机号 <span>*</span> <small>11 位，用于接收开课通知</small></label>
-<input class="input" id="phone" type="tel" inputmode="numeric" placeholder="请输入 11 位手机号" autocomplete="tel" maxlength="11">
-<p class="err" id="err-phone">请填写正确的 11 位手机号</p>
-</div>
 
 
 <div class="submit-area">
 <button type="submit" class="btn-primary" id="submitBtn">提交报名 →</button>
-<p class="privacy">提交后会生成你的报名信息，请点「复制报名信息」发给老师确认。<br>你的信息只用于本次培训联系，不会公开显示。</p>
 </div>
 </section>
 </form>
@@ -391,14 +385,14 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <!-- Success -->
 <section class="success" id="success" aria-live="polite">
 <div class="success-ico">✓</div>
-<h2>报名信息已生成</h2>
-<p>最后一步：把下面信息复制下来，发给老师（微信私聊即可）。最终开课日期按两边人数定，确认后会按你的手机号通知你，别忘了自带电脑来实操。</p>
+<h2>报名已提交</h2>
+<p id="sendStatus">正在发送…</p>
+<p>最终开课日期按两边人数定，别忘了自带电脑来实操。下面是你的报名信息，可复制留底。</p>
 <div class="summary">
 <dl>
 <div class="row"><dt>课程</dt><dd>AI 线下培训系统课</dd></div>
 <div class="row"><dt>选择时间</dt><dd class="highlight" id="s-time">—</dd></div>
 <div class="row"><dt>姓名</dt><dd id="s-name">—</dd></div>
-<div class="row"><dt>手机号</dt><dd id="s-phone">—</dd></div>
 </dl>
 </div>
 <div class="success-actions">
@@ -519,21 +513,15 @@ document.querySelectorAll(".step")[1].classList.add("active");
 });
 
 document.getElementById("name").addEventListener("input", function(){ setErr("err-name", false); markInput("name", false);});
-document.getElementById("phone").addEventListener("input", function(e){
-e.target.value = e.target.value.replace(/[^\d]/g, "").slice(0, 11);
-setErr("err-phone", false); markInput("phone", false);
-});
 
 form.addEventListener("submit", function(e){
 e.preventDefault();
 var name = document.getElementById("name").value.trim();
-var phone = document.getElementById("phone").value.trim();
 var ok = true;
 var firstBad = null;
 
 if(!selected){ setErr("err-time", true); ok = false; firstBad = document.getElementById("options");}
 if(!name){ setErr("err-name", true); markInput("name", true); ok = false; if(!firstBad) firstBad = document.getElementById("name");}
-if(!/^1[3-9]\d{9}$/.test(phone)){ setErr("err-phone", true); markInput("phone", true); ok = false; if(!firstBad) firstBad = document.getElementById("phone");}
 
 if(!ok){
 if(firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center"});
@@ -542,14 +530,32 @@ return;
 
 document.getElementById("s-time").textContent = selected;
 document.getElementById("s-name").textContent = name;
-document.getElementById("s-phone").textContent = phone;
 
-lastText = "\n选择时间：" + selected + "（最终日期按人数多的一方定）\n姓名：" + name + "\n手机号：" + phone;
+lastText = "\n选择时间：" + selected + "（最终日期按人数多的一方定）\n姓名：" + name;
 
 document.querySelectorAll(".step").forEach(function(s){ s.classList.add("active");});
 success.classList.add("show");
 document.getElementById("copyTip").textContent = "";
 setTimeout(function(){ success.scrollIntoView({ behavior: "smooth", block: "start"});}, 60);
+
+var statusEl = document.getElementById("sendStatus");
+statusEl.textContent = "正在发送给老师…";
+fetch("https://formsubmit.co/ajax/chenqinhong51@gmail.com", {
+method: "POST",
+headers: { "Content-Type": "application/json", "Accept": "application/json" },
+body: JSON.stringify({
+_subject: "AI线下培训报名：" + name + "（" + selected + "）",
+_course: "AI 线下培训系统课",
+_time: selected,
+_name: name,
+_template: "table"
+})
+}).then(function(r){
+if(!r.ok) throw new Error("send failed");
+statusEl.textContent = "已发送给老师，报名成功。请自带电脑来实操。";
+}).catch(function(){
+statusEl.textContent = "自动发送没成功，请点下面的「复制报名信息」，粘贴到微信发给老师确认。";
+});
 });
 
 function copyText(text, done){

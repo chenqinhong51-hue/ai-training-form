@@ -340,10 +340,6 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <section class="card">
 <h2><span class="n">1</span> 你选哪一天？</h2>
 <p class="hint">两个时间都是下午 2:30–4:30，点一下选中，只能选一项。选错了直接点另一个就能改。</p>
-<div class="rule">
-<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-<div><strong>最终日期按人数定：</strong>哪一天报名的人多，系统课就定在哪一天开。结果会按你留的手机号通知，请确保你选的那天确实有空。</div>
-</div>
 <div class="options" id="options" role="radiogroup" aria-label="选择培训时间">
 <button type="button" class="opt" data-value="每周六 下午2:30–4:30" role="radio" aria-checked="false">
 <span class="day">每周六 <span class="check">✓</span></span>
@@ -384,11 +380,6 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <p class="err" id="err-phone">请填写正确的 11 位手机号</p>
 </div>
 
-<div class="field">
-<label class="lab" for="note">想提前了解的问题 <small>选填，不填也可以</small></label>
-<textarea class="input" id="note" placeholder="例如：想学 AI 做短视频 / 想用在工作中提效 / 零基础能不能跟上…" maxlength="200"></textarea>
-<p class="field-note">老师会提前看，课上优先讲大家最关心的。</p>
-</div>
 
 <div class="submit-area">
 <button type="submit" class="btn-primary" id="submitBtn">提交报名 →</button>
@@ -408,7 +399,6 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <div class="row"><dt>选择时间</dt><dd class="highlight" id="s-time">—</dd></div>
 <div class="row"><dt>姓名</dt><dd id="s-name">—</dd></div>
 <div class="row"><dt>手机号</dt><dd id="s-phone">—</dd></div>
-<div class="row" id="s-note-row" style="display:none"><dt>备注问题</dt><dd id="s-note">—</dd></div>
 </dl>
 </div>
 <div class="success-actions">
@@ -418,24 +408,6 @@ footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:12.5px;li
 <p class="copy-tip" id="copyTip"></p>
 </section>
 
-<!-- How -->
-<section class="card how">
-<h2><span class="n">?</span> 提交后会怎样？</h2>
-<div class="how-grid">
-<div class="how-item">
-<div class="how-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
-<div><strong>1. 发给老师确认</strong><p>提交后复制报名信息，微信发给老师，就算占上名额、计入你选那天的人数了。</p></div>
-</div>
-<div class="how-item">
-<div class="how-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-<div><strong>2. 按人数定最终日期</strong><p>报名截止后统计周六、周日两边人数，哪边人多就定哪天，14:30–16:30 上课，地点和日期一起通知你。</p></div>
-</div>
-<div class="how-item">
-<div class="how-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M2 21h20"/></svg></div>
-<div><strong>3. 自带电脑来实操</strong><p>上课当天带好自己的电脑和充电器，跟着老师一步步动手练，现场就能做出成果。</p></div>
-</div>
-</div>
-</section>
 
 <footer>
 AI 线下培训 · 系统课<br>
@@ -556,7 +528,6 @@ form.addEventListener("submit", function(e){
 e.preventDefault();
 var name = document.getElementById("name").value.trim();
 var phone = document.getElementById("phone").value.trim();
-var note = document.getElementById("note").value.trim();
 var ok = true;
 var firstBad = null;
 
@@ -572,11 +543,8 @@ return;
 document.getElementById("s-time").textContent = selected;
 document.getElementById("s-name").textContent = name;
 document.getElementById("s-phone").textContent = phone;
-var noteRow = document.getElementById("s-note-row");
-if(note){ noteRow.style.display = "flex"; document.getElementById("s-note").textContent = note;}
-else { noteRow.style.display = "none";}
 
-lastText = "\n选择时间：" + selected + "（最终日期按人数多的一方定）\n姓名：" + name + "\n手机号：" + phone + (note? "\n想了解的问题：" + note: "");
+lastText = "\n选择时间：" + selected + "（最终日期按人数多的一方定）\n姓名：" + name + "\n手机号：" + phone;
 
 document.querySelectorAll(".step").forEach(function(s){ s.classList.add("active");});
 success.classList.add("show");
